@@ -5,34 +5,42 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 
-import beast.base.core.Citation;
+import beast.base.core.BEASTInterface;
 import beast.base.core.Description;
 import beast.base.core.Input;
 import beast.base.core.Input.Validate;
-import beast.base.inference.parameter.BooleanParameter;
-import beast.base.inference.parameter.IntegerParameter;
 import foldbeast.datatype.DataType3Di;
-import beast.base.core.Log;
-import beast.base.evolution.datatype.Aminoacid;
 import beast.base.evolution.datatype.DataType;
 import beast.base.evolution.tree.Node;
-import beast.base.evolution.substitutionmodel.EmpiricalSubstitutionModel;
-import beast.base.evolution.substitutionmodel.GeneralSubstitutionModel;
+import beast.base.inference.util.InputUtil;
+import beast.base.spec.evolution.substitutionmodel.EmpiricalSubstitutionModel;
+import beast.base.spec.evolution.substitutionmodel.GeneralSubstitutionModel;
+import beast.base.spec.inference.distribution.IntUniform;
+import beast.base.spec.inference.distribution.ScalarDistribution;
+import beast.base.spec.inference.parameter.IntScalarParam;
+import beast.base.spec.domain.Int;
+import beast.base.spec.evolution.substitutionmodel.BasicGeneralSubstitutionModel;
+
+import beast.base.spec.type.BoolScalar;
+import beast.base.spec.type.BoundUtils;
+import beast.base.spec.type.IntScalar;
+
 
 @Description("Substitution model that can average over a number of amino acid substitution models " +
 		"as well as switch between the model's frequencies and external frequencies (as for example " +
 		"empirical frequencies informed by an alignment).")
-@Citation(value="Remco Bouckaert. OBAMA: OBAMA for Bayesian amino-acid model averaging. PeerJ 8, e9460",
-		year = 2020, firstAuthorSurname = "bouckaert", DOI="doi.org/10.7717/peerj.9460")
 public class SubstitutionModelTest3Di extends GeneralSubstitutionModel {
-	final public Input<BooleanParameter> useExternalFreqsInput = new Input<>("useExternalFreqs", "if false, use substitution model frequencies, "
-			+ "otherwise use frequencies from frequencies input (e.g. empirical frequencies)", new BooleanParameter("false"));
-	final public Input<List<GeneralSubstitutionModel>> substModelInput = new Input<>("model", "empicial amino acid substitution model", new ArrayList<>(), Validate.REQUIRED);
-	final public Input<IntegerParameter> modelIndicatorInput = new Input<>("modelIndicator", "index of the model in list of models that is used for its rates and frequencies", Validate.REQUIRED);
+	
+	
+	
+	final public Input<BoolScalar> useExternalFreqsInput = new Input<>("useExternalFreqs", "if false, use substitution model frequencies otherwise use frequencies from frequencies input (e.g. empirical frequencies)", Validate.REQUIRED);
+	
+	final public Input<List<BasicGeneralSubstitutionModel>> substModelInput = new Input<>("model", "empicial amino acid substitution model", new ArrayList<>(), Validate.REQUIRED);
+	final public Input<IntScalar<Int>> modelIndicatorInput = new Input<>("modelIndicator", "index of the model in list of models that is used for its rates and frequencies", Validate.REQUIRED);
 
-	BooleanParameter useExternalFreqs;
-	IntegerParameter modelIndicator;
-	List<GeneralSubstitutionModel> models;
+	BoolScalar useExternalFreqs;
+	IntScalar<Int> modelIndicator;
+	List<BasicGeneralSubstitutionModel> models;
 	
 	public SubstitutionModelTest3Di() {
 		ratesInput.setRule(Validate.OPTIONAL);
@@ -45,15 +53,8 @@ public class SubstitutionModelTest3Di extends GeneralSubstitutionModel {
 		useExternalFreqs = useExternalFreqsInput.get();
 		models = substModelInput.get();
 		modelIndicator = modelIndicatorInput.get();
-		if (modelIndicator.getUpper() > models.size() - 1) {
-			Log.warning("Setting upper limit of " + modelIndicator.getID() + " to " + (models.size()-1) +".");
-			modelIndicator.setUpper(models.size() - 1);
-		}
-		if (modelIndicator.getLower() < 0) {
-			Log.warning("Setting lower limit of " + modelIndicator.getID() + " to 0.");
-			modelIndicator.setLower(0);
-		}
 		
+
 		
         updateMatrix = true;
         nrOfStates = frequencies.getFreqs().length;
@@ -75,7 +76,7 @@ public class SubstitutionModelTest3Di extends GeneralSubstitutionModel {
 	
 	@Override
 	public void setupRelativeRates() {
-		GeneralSubstitutionModel model = models.get(modelIndicator.getValue());
+		BasicGeneralSubstitutionModel model = models.get(modelIndicator.get());
 		
     	if (model instanceof ScoreBasedSubstitutionModel) {
     		
@@ -98,10 +99,10 @@ public class SubstitutionModelTest3Di extends GeneralSubstitutionModel {
 
 	@Override
 	public double[] getFrequencies() {
-		if (useExternalFreqs.getValue()) {
+		if (useExternalFreqs.get()) {
 			return super.getFrequencies();
 		}
-		GeneralSubstitutionModel model = models.get(modelIndicator.getValue());
+		BasicGeneralSubstitutionModel model = models.get(modelIndicator.get());
         return model.getFrequencies();
 	}
 	
@@ -109,7 +110,7 @@ public class SubstitutionModelTest3Di extends GeneralSubstitutionModel {
     @Override
     public double[] getRateMatrix(Node node) {
     	
-    	GeneralSubstitutionModel model = models.get(modelIndicator.getValue());
+    	BasicGeneralSubstitutionModel model = models.get(modelIndicator.get());
     	if (model instanceof ScoreBasedSubstitutionModel) {
     		ScoreBasedSubstitutionModel model2 = (ScoreBasedSubstitutionModel)model;
     		return model2.setUpQMatrix();
@@ -129,11 +130,13 @@ public class SubstitutionModelTest3Di extends GeneralSubstitutionModel {
 	
 	@Override
 	protected boolean requiresRecalculation() {
-		if (useExternalFreqs.isDirtyCalculation()) {
+		
+		if (InputUtil.isDirty(useExternalFreqsInput)) {
 			updateMatrix = true;
 			return true;
 		}
-		if (modelIndicator.isDirtyCalculation()) {
+		
+		if (InputUtil.isDirty(modelIndicatorInput)) {
 			updateMatrix = true;
 			return true;
 		}

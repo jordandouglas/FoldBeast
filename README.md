@@ -15,12 +15,10 @@ If you find this package helpful for your research, please cite our manuscript w
 
 ## Dependencies
 
-This package requires BEAST 2.7 or newer. To follow this tutorial, the following BEAST 2 packages should be installed. This can be done by opening BEAUti and then `File -> Manage Packages`. 
-
-1. ORC -- the optimised relaxed clock, which we will will use as a molecular clock model.
-2. OBAMA -- an amino acid model averaging framework, for estimating the amino acid substitution model.
+This package requires BEAST 2.8 or newer. To follow this tutorial, please install the ORC model (optimised relaxed clock). This can be done by opening BEAUti and then `File -> Manage Packages`. 
 
 
+Please refer to the [beast2.7 branch](https://github.com/jordandouglas/FoldBeast/tree/beast2.7) to see the older version of FoldBeast compatible with BEAST 2.7.
 
 
 ## Setting up a partitioned 3Di analysis in BEAST 2
@@ -45,7 +43,7 @@ In this tutorial, we will configure a BEAST 2 analysis from an amino acid and 3D
 
 9. Open the `Clock Model` tab and select the `Optimised Relaxed Clock` for either partition.
 10. Open the `Priors` tab and make any desired adjustments to the tree prior and other priors, as per usual.
-11. Optional: ancestral sequence reconstruction, and estimating the number of amino acid and 3Di substitutions per-lineage, can be configured with the [BeastMap](https://github.com/jordandouglas/BeastMap) package
+11. Optional: ancestral sequence reconstruction, and estimating the number of amino acid and 3Di substitutions per-lineage, can be configured with the [BeastMap](https://github.com/jordandouglas/BeastMap) package (currently only available in BEAST 2.7)
 12. Save the XML file and run BEAST 2, as per usual.
 
 

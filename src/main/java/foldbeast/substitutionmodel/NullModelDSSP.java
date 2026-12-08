@@ -1,7 +1,5 @@
 package foldbeast.substitutionmodel;
 
-import beast.base.evolution.datatype.DataType;
-import foldbeast.datatype.DataType3Di;
 
 public class NullModelDSSP extends ScoreBasedSubstitutionModel {
 

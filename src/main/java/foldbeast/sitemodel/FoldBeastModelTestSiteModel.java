@@ -2,27 +2,34 @@ package foldbeast.sitemodel;
 
 import java.util.Arrays;
 
-import org.apache.commons.math.distribution.GammaDistribution;
-import org.apache.commons.math.distribution.GammaDistributionImpl;
+
+import org.apache.commons.statistics.distribution.GammaDistribution;
 
 import beast.base.core.Citation;
 import beast.base.core.Description;
 import beast.base.core.Input;
 import beast.base.core.Input.Validate;
-import beast.base.inference.parameter.IntegerParameter;
 import beast.base.inference.util.InputUtil;
-import beast.base.evolution.sitemodel.SiteModel;
+import beast.base.spec.type.IntScalar;
+import beast.base.spec.inference.parameter.RealScalarParam;
+import beast.base.spec.domain.NonNegativeInt;
+import beast.base.spec.domain.PositiveReal;
+import beast.base.spec.domain.UnitInterval;
+import beast.base.spec.evolution.sitemodel.SiteModel;
 import beast.base.evolution.tree.Node;
 
 @Description("Site model that jumps between with and without gamma sites, as well as with and without invariant sites")
 @Citation(value="Remco Bouckaert. OBAMA: OBAMA for Bayesian amino-acid model averaging. Peerj. 2020.", year=2020, DOI="https://doi.org/10.7717/peerj.44129")
 public class FoldBeastModelTestSiteModel extends SiteModel {
 
-	public Input<IntegerParameter> hasGammaRatesInput = new Input<IntegerParameter>("hasGammaRates", "flag indicating whether gamma rate heterogeneity should be used (if 1) or not (if 0)", Validate.REQUIRED);
-	public Input<IntegerParameter> hasInvariantSitesInput = new Input<IntegerParameter>("hasInvariantSites", "flag indicating whether invariant sites should be used (if 1) or not (if 0)", Validate.REQUIRED);
+	
+	public Input<IntScalar<? extends NonNegativeInt>> hasGammaRatesInput = new Input<>("hasGammaRates", "flag indicating whether gamma rate heterogeneity should be used (if 1) or not (if 0)", Validate.REQUIRED);
+	public Input<IntScalar<? extends NonNegativeInt>> hasInvariantSitesInput = new Input<>("hasInvariantSites", "flag indicating whether invariant sites should be used (if 1) or not (if 0)", Validate.REQUIRED);
 
-	IntegerParameter hasInvariantSites;
-	IntegerParameter hasGammaRates;
+
+	IntScalar<? extends NonNegativeInt> hasInvariantSites;
+	IntScalar<? extends NonNegativeInt> hasGammaRates;
+	
 	
 	@Override
 	public void initAndValidate() {
@@ -32,19 +39,21 @@ public class FoldBeastModelTestSiteModel extends SiteModel {
 		hasGammaRates = hasGammaRatesInput.get();
 		//hasGammaRates.assignFromWithoutID(dummy);
 		super.initAndValidate();
-		
-		// ensure categoryCount = gammaCategories + 1 by checking shape and invar parameters are present
+
+		// ensure categoryCount = gammaCategories + 1 by checking shape and invar parameters are present.
+		// Spec parents expose RealScalar interfaces; estimation status lives on the concrete
+		// RealScalarParam, so pattern-match to read it.
 		if (shapeParameterInput.get() == null) {
 			throw new IllegalArgumentException("shape parameter must be specified");
 		}
-		if (shapeParameterInput.get().isEstimatedInput.get() == false) {
-			throw new IllegalArgumentException("shape parameter must be estimated");
+		if (!(shapeParameterInput.get() instanceof RealScalarParam<PositiveReal> shape) || !shape.isEstimatedInput.get()) {
+			throw new IllegalArgumentException("shape parameter must be an estimated RealScalarParam");
 		}
 		if (invarParameterInput.get() == null) {
 			throw new IllegalArgumentException("proportionInvariant parameter must be specified");
 		}
-		if (invarParameterInput.get().isEstimatedInput.get() == false) {
-			throw new IllegalArgumentException("proportionInvariant parameter must be estimated");
+		if (!(invarParameterInput.get() instanceof RealScalarParam<UnitInterval> invar) || !invar.isEstimatedInput.get()) {
+			throw new IllegalArgumentException("proportionInvariant parameter must be an estimated RealScalarParam");
 		}
 	}
 
@@ -56,12 +65,12 @@ public class FoldBeastModelTestSiteModel extends SiteModel {
 		double propVariable = 1.0;
         int cat = 0;
 
-        if (/*invarParameter != null && */hasInvariantSites.getValue() > 0) {
+        if (/*invarParameter != null && */hasInvariantSites.get() > 0) {
             if (hasPropInvariantCategory) {
                 categoryRates[0] = 0.0;
-                categoryProportions[0] = invarParameter.getValue();
+                categoryProportions[0] = invarParameter.get();
             }
-            propVariable = 1.0 - invarParameter.getValue();
+            propVariable = 1.0 - invarParameter.get();
             if (hasPropInvariantCategory) {
                 cat = 1;
             }
@@ -72,13 +81,13 @@ public class FoldBeastModelTestSiteModel extends SiteModel {
             }
         }
 
-        if (hasGammaRates.getValue() > 0) {
+        if (hasGammaRates.get() > 0) {
 
-            final double a = shapeParameter.getValue();
+            final double a = shapeParameter.get();
             double mean = 0.0;
             final int gammaCatCount = categoryCount - cat;
 
-            final GammaDistribution g = new GammaDistributionImpl(a, 1.0 / a);
+            final GammaDistribution g = GammaDistribution.of(a, 1.0 / a);
             for (int i = 0; i < gammaCatCount; i++) {
                 try {
                     // RRB: alternative implementation that seems equally good in
@@ -136,7 +145,9 @@ public class FoldBeastModelTestSiteModel extends SiteModel {
 	@Override
 	protected boolean requiresRecalculation() {
 		boolean isDirty = false;
-		if (hasInvariantSites.somethingIsDirty() || hasGammaRates.somethingIsDirty()) {
+		
+		
+		if (InputUtil.isDirty(hasInvariantSitesInput) || InputUtil.isDirty(hasGammaRatesInput)) {
 			isDirty = true;
             ratesKnown = false;
 		}
@@ -149,8 +160,8 @@ public class FoldBeastModelTestSiteModel extends SiteModel {
 	
 	@Override
     public double getProportionInvariant() {
-        if (hasInvariantSites.getValue() > 0) {
-        	return invarParameter.getValue();
+        if (hasInvariantSites.get() > 0) {
+        	return invarParameter.get();
         } else {
         	return 0.0;
         }

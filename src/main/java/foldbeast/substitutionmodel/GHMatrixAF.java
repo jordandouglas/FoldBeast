@@ -1,9 +1,8 @@
 package foldbeast.substitutionmodel;
 
 import beast.base.core.Citation;
-import beast.base.evolution.datatype.Aminoacid;
 import beast.base.evolution.datatype.DataType;
-import beast.base.evolution.substitutionmodel.EmpiricalSubstitutionModel;
+import beast.base.spec.evolution.substitutionmodel.EmpiricalSubstitutionModel;
 import foldbeast.datatype.DataType3Di;
 
 @Citation("Garg, S. G., & Hochberg, G. K. (2025). A general substitution matrix for structural phylogenetics. Molecular Biology and Evolution, 42(6), msaf124.")

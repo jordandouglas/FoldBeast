@@ -1,7 +1,5 @@
 package foldbeast.substitutionmodel;
 
-import beast.base.core.Citation;
-
 
 
 public class DSSPMatrix extends ScoreBasedSubstitutionModel {

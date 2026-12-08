@@ -2,8 +2,6 @@ package foldbeast.sitemodel;
 
 import java.util.Arrays;
 
-import org.apache.commons.math.distribution.GammaDistribution;
-import org.apache.commons.math.distribution.GammaDistributionImpl;
 
 import beast.base.core.Citation;
 import beast.base.core.Description;

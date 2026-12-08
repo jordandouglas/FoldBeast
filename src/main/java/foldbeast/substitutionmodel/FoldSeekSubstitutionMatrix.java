@@ -2,7 +2,7 @@ package foldbeast.substitutionmodel;
 
 import beast.base.core.Citation;
 import beast.base.evolution.datatype.DataType;
-import beast.base.evolution.substitutionmodel.EmpiricalSubstitutionModel;
+import beast.base.spec.evolution.substitutionmodel.EmpiricalSubstitutionModel;
 import foldbeast.datatype.DataType3Di;
 
 @Citation("van Kempen, Michel, et al. \"Fast and accurate protein structure search with Foldseek.\" Nature Biotechnology (2023): 1-4.")

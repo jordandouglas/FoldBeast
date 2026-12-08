@@ -6,7 +6,7 @@ import java.lang.reflect.InvocationTargetException;
 import beast.base.core.Description;
 import beast.base.core.Input.Validate;
 import beast.base.evolution.datatype.DataType;
-import beast.base.evolution.substitutionmodel.GeneralSubstitutionModel;
+import beast.base.spec.evolution.substitutionmodel.GeneralSubstitutionModel;
 import foldbeast.datatype.DataType3Di;
 
 @Description("Amino acid substituion model based on scores.")

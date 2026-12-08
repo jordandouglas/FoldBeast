@@ -3,10 +3,8 @@ package foldbeast.substitutionmodel;
 import beast.base.evolution.datatype.DataType;
 import foldbeast.datatype.DataType3Di;
 
-public class NullModel3Di extends ScoreBasedSubstitutionModel {
+public class PoissonModel3Di extends ScoreBasedSubstitutionModel {
 
-	
-	
 	
 	
 	@Override
@@ -14,7 +12,7 @@ public class NullModel3Di extends ScoreBasedSubstitutionModel {
 		return 20;
 	}
 
-	public NullModel3Di() {
+	public PoissonModel3Di() {
 		
 	}
 	

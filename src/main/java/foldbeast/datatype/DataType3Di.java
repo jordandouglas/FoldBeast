@@ -6,7 +6,7 @@ import beast.base.core.Description;
 import beast.base.evolution.datatype.DataType;
 
 
-@Description("FoldSeek 3Di datatype")
+@Description("TEA datatype")
 public class DataType3Di extends DataType.Base {
 	
 	@Override
