@@ -36,7 +36,7 @@ In this tutorial, we will configure a BEAST 2 analysis from an amino acid and 3D
 
 5. Open the `Site Model` tab.
 6. To estimate the amino acid site and substitution model, select the `OBAMA Bayesian Model Averaging` model for the `crimvlg_aa` partition.
-7.  To estimate the 3Di site and substitution model, select the `Fold Beast 3Di Model Averaging` model for the `crimvlg_3di` partition. This will compare the four models described at the top of this page, plus a "null model" where all exchangeability rates are equal. If this model is chosen, there may be something wrong with the analysis, for example amino acids may have been uploaded instead of 3Di characters.
+7.  To estimate the 3Di site and substitution model, select the `Fold Beast 3Di Model Averaging` model for the `crimvlg_3di` partition. This will compare the four models described at the top of this page, plus a null "Poisson" model where all exchangeability rates are equal. If this model is chosen, there may be something wrong with the analysis, for example amino acids may have been uploaded instead of 3Di characters.
 8. To estimate the relative rate of the two partitions, tick the `Estimate` box next to `Mutation Rate` on either partition.
 
 ![alt text](fig/siteModel.png)
