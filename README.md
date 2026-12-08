@@ -27,7 +27,7 @@ Please refer to the [beast2.7 branch](https://github.com/jordandouglas/FoldBeast
 In this tutorial, we will configure a BEAST 2 analysis from an amino acid and 3Di partition of the same dataset. Both partitions will share a phylogeny, however they will have their own site and clock models.
 
 1. Launch BEAUti.
-2. Load the two `fasta` alignment files in the `examples/` folder.
+2. Load the two `fasta` alignment files in the [`examples`](https://github.com/jordandouglas/FoldBeast/tree/main/src/main/resources/examples) folder.
 3. Select amino acid as the data type for `crimvlg_aa` and select 3Di as the datatype for `crimvlg_3di`. This alignment is an anticodon binding domain from eight aminoacyl-tRNA synthetase families.
 
 4. Link the two partitions into the same tree, but let them have their own clock and site models.
